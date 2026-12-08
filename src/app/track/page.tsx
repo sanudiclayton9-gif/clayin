@@ -1,0 +1,23 @@
+"use client";
+import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Header } from "@/components/Header";
+
+export default function TrackPage() {
+  const params = useSearchParams();
+  const [ref,setRef] = useState(params.get("ref")||"");
+  const [data,setData] = useState<any>(null);
+  const [error,setError] = useState("");
+  const [busy,setBusy] = useState(false);
+  async function lookup(e:React.FormEvent) {
+    e.preventDefault(); setBusy(true); setError(""); setData(null);
+    try {
+      const res=await fetch(`/api/transactions/${encodeURIComponent(ref)}`);
+      const json=await res.json();
+      if(!res.ok) throw new Error(json.error||"Request not found");
+      setData(json.transaction);
+    } catch(err) { setError(err instanceof Error?err.message:"Unable to track request"); }
+    finally {setBusy(false);}
+  }
+  return <><Header/><main className="container" style={{maxWidth:680,padding:"54px 0 100px"}}><div className="eyebrow">Transaction tracking</div><h1 style={{fontSize:42}}>Track your request</h1><p className="muted">Enter the reference number supplied when you submitted your request.</p><form className="card" onSubmit={lookup}><div className="field"><label>Transaction reference</label><input required value={ref} onChange={e=>setRef(e.target.value)} placeholder="D2L-XXXXXXXX"/></div><button className="btn" disabled={busy}>{busy?"Checking…":"Check status"}</button>{error&&<p style={{color:"#b42318"}}>{error}</p>}{data&&<div style={{marginTop:22}}><div className="pill">{data.status.replaceAll("_"," ")}</div><h3>{data.reference}</h3><p className="muted">Created: {new Date(data.created_at).toLocaleString()}</p><p>Amount requested: {data.source_amount} {data.source_currency}</p><p>Payout method: {data.payout_method}</p><p className="muted">For privacy, destination details are not displayed on this tracking page.</p></div>}</form></main></>;
+}

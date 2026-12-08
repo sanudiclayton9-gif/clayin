@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6f8f7; color: #14221c; font-family: 'DM Sans', sans-serif; }
+h1,h2,h3,h4 { font-family: 'Manrope', sans-serif; letter-spacing: -0.035em; }
+a { color: inherit; text-decoration: none; }
+.container { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+.nav { display:flex; align-items:center; justify-content:space-between; padding:20px 0; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:800; font-family:Manrope,sans-serif; }
+.brand-mark { display:grid; place-items:center; width:38px;height:38px;border-radius:12px;background:#0c8a58;color:white;font-weight:800; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:12px; padding:12px 18px; background:#08794d; color:white; font-weight:700; cursor:pointer; }
+.btn.secondary { background:#e7f2ec;color:#116344; }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+.card { background:white; border:1px solid #e4ebe7; border-radius:20px; padding:24px; box-shadow:0 8px 30px rgba(17,55,37,.04); }
+.muted { color:#65766d; }
+.eyebrow { color:#08794d; font-size:12px; text-transform:uppercase; font-weight:800; letter-spacing:.12em; }
+.grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
+input,select { width:100%; border:1px solid #d9e4dd; border-radius:11px; padding:12px 13px; font:inherit; background:white; }
+label { display:block; font-size:13px; font-weight:700; margin-bottom:7px; }
+.field { margin-bottom:16px; }
+.pill { display:inline-flex; border-radius:999px; padding:6px 10px; background:#e9f5ee; color:#116344; font-size:12px; font-weight:700; }
+.stat { font-size:28px; font-weight:800; font-family:Manrope,sans-serif; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th,td { padding:13px 10px; text-align:left; border-bottom:1px solid #edf1ee; }
+th { color:#68776f; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+@media(max-width:760px){ .grid-3,.grid-2{grid-template-columns:1fr;} .container{width:min(100% - 28px,1120px);} .nav-links{display:none;} .card{padding:18px;} }
