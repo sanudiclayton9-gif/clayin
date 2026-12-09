@@ -23,7 +23,7 @@ Do not accept or transmit real customer funds until legal, provider and operatio
 - Transaction quote calculation with configurable rates/fees.
 - Transaction state model and audit logging.
 - Paynow adapter boundary and callback endpoint (safe placeholder; no live payment is claimed).
-- WhatsApp webhook verification and inbound message handler scaffold.
+- Telerivet WhatsApp webhook and outbound REST API adapter.
 - Tests for quote calculation and transaction status rules.
 - Deployment and provider onboarding checklist.
 
@@ -32,7 +32,7 @@ Do not accept or transmit real customer funds until legal, provider and operatio
 - Node.js 20 or newer (Node 24 should also work).
 - Supabase project.
 - Paynow merchant credentials only if/when the provider confirms the required use case.
-- Meta WhatsApp Business Platform credentials only if/when approved.
+- Telerivet project credentials and an approved WhatsApp route.
 
 ## Run locally
 
@@ -73,10 +73,12 @@ The `src/lib/providers` directory contains explicit adapter interfaces and disab
 
 ## WhatsApp
 
-Configure the Meta webhook URL as:
+Configure the Telerivet webhook URL as:
 `https://YOUR_DOMAIN/api/whatsapp/webhook`
 
-Use the same `WHATSAPP_VERIFY_TOKEN` in Meta webhook setup. The current webhook supports verification and safely acknowledges incoming events. Outbound replies are disabled until a compliant message sender is configured.
+Set `TELERIVET_PROJECT_ID`, `TELERIVET_WEBHOOK_SECRET`, `TELERIVET_API_KEY`, and `TELERIVET_WHATSAPP_ROUTE_ID` in server-side environment variables. The webhook validates the Telerivet project and secret, acknowledges non-incoming events, and stores incoming messages in `webhook_events` for later processing.
+
+The outbound REST adapter is implemented but disabled until `ENABLE_WHATSAPP_OUTBOUND=true` and real credentials and route delivery have been tested. It does not currently send transaction notifications or automated replies, and incoming messages are not trusted for payment or identity verification.
 
 ## Deployment
 

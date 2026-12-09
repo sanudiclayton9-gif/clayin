@@ -3,7 +3,7 @@
 This is a starter, not a completed security certification.
 
 Required work:
-- Implement and test Meta webhook HMAC signature verification using the raw request body.
+- Implement and test Telerivet webhook secret/project validation and provider callback handling.
 - Implement authenticated provider callback signatures and server-to-server status queries.
 - Add customer authentication / OTP or other approved identity verification.
 - Mask payout destinations in admin views and never expose them publicly.
