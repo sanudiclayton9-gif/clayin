@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Header } from "@/components/Header";
 
@@ -14,7 +14,7 @@ type TrackedTransaction = {
   payout_method: string;
 };
 
-export default function TrackPage() {
+function TrackContent() {
   const params = useSearchParams();
   const [ref, setRef] = useState(params.get("ref") || "");
   const [data, setData] = useState<TrackedTransaction | null>(null);
@@ -100,5 +100,12 @@ export default function TrackPage() {
         </form>
       </main>
     </>
+  );
+}
+export default function TrackPage() {
+  return (
+    <Suspense fallback={<p>Loading tracking page...</p>}>
+      <TrackContent />
+    </Suspense>
   );
 }

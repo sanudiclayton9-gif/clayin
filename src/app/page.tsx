@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Header } from "@/components/Header";
-import { ArrowRight, ShieldCheck, MessageCircle, Wallet, Clock3 } from "lucide-react";
+import { ArrowRight, ShieldCheck, MessageCircle, Clock3 } from "lucide-react";
 
 export default function HomePage() {
   return <>
