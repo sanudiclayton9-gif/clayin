@@ -4,7 +4,7 @@ import { isTrustedPaynowPollUrl, paynowHash, validAppCallbackUrl, verifyPaynowFi
 describe("Paynow signing and URL validation", () => {
   it("verifies a signed form using decoded field values in form order", () => {
     const key = "integration-secret-for-test-only";
-    const fields = [["reference", "D2L-ABC123"], ["amount", "12.50"], ["status", "Paid"]];
+    const fields: [string, string][] = [["reference", "D2L-ABC123"], ["amount", "12.50"], ["status", "Paid"]];
     const params = new URLSearchParams();
     fields.forEach(([name, value]) => params.append(name, value));
     params.append("hash", paynowHash(fields.map(([, value]) => value), key));
