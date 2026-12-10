@@ -105,11 +105,13 @@ export async function POST(request: Request) {
       const browserUrl = reply.get("browserurl") || "";
       const pollUrl = reply.get("pollurl") || "";
       const browser = new URL(browserUrl);
-      if (browser.protocol !== "https:" || !["paynow.co.zw", "www.paynow.co.zw"].includes(browser.hostname)) {
+      if (browser.protocol !== "https:" || browser.port !== "" || browser.username || browser.password ||
+          !["paynow.co.zw", "www.paynow.co.zw"].includes(browser.hostname)) {
         throw new Error("Paynow returned an untrusted checkout URL.");
       }
       const poll = new URL(pollUrl);
-      if (poll.protocol !== "https:" || !(poll.hostname === "paynow.co.zw" || poll.hostname.endsWith(".paynow.co.zw"))) {
+      if (poll.protocol !== "https:" || poll.port !== "" || poll.username || poll.password ||
+          !(poll.hostname === "paynow.co.zw" || poll.hostname.endsWith(".paynow.co.zw"))) {
         throw new Error("Paynow returned an untrusted polling URL.");
       }
 
