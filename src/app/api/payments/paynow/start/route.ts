@@ -97,7 +97,7 @@ export async function POST(request: Request) {
       const reply = new URLSearchParams(responseText);
       const replyHash = reply.get("hash");
       const replyValues: string[] = [];
-      for (const [key, value] of reply.entries()) if (key.toLowerCase() !== "hash") replyValues.push(value);
+      reply.forEach((value, key) => { if (key.toLowerCase() !== "hash") replyValues.push(value); });
       const expectedHash = paynowHash(replyValues, integrationKey);
       if (!response.ok || !replyHash || replyHash.toUpperCase() !== expectedHash ||
           reply.get("status")?.toLowerCase() !== "ok") {
