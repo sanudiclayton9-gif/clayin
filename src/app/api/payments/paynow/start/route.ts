@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { paynowHash, validAppCallbackUrl } from "@/lib/paynow";
+import { paynowHash, validAppCallbackUrl, verifyPaynowFields } from "@/lib/paynow";
 
 export const runtime = "nodejs";
 
@@ -97,11 +97,7 @@ export async function POST(request: Request) {
       });
       const responseText = await response.text();
       const reply = new URLSearchParams(responseText);
-      const replyHash = reply.get("hash");
-      const replyValues: string[] = [];
-      reply.forEach((value, key) => { if (key.toLowerCase() !== "hash") replyValues.push(value); });
-      const expectedHash = paynowHash(replyValues, integrationKey);
-      if (!response.ok || !replyHash || replyHash.toUpperCase() !== expectedHash ||
+      if (!response.ok || !verifyPaynowFields(reply, integrationKey) ||
           reply.get("status")?.toLowerCase() !== "ok") {
         throw new Error("Paynow did not return a valid signed initiation response.");
       }
