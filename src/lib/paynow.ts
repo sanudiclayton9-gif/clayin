@@ -10,9 +10,9 @@ export function verifyPaynowFields(params: URLSearchParams, integrationKey: stri
   const supplied = params.get("hash");
   if (!supplied || !/^[a-f0-9]{128}$/i.test(supplied)) return false;
   const values: string[] = [];
-  for (const [key, value] of params.entries()) {
+  params.forEach((value, key) => {
     if (key.toLowerCase() !== "hash") values.push(value);
-  }
+  });
   const expected = paynowHash(values, integrationKey);
   const a = Buffer.from(expected, "hex");
   const b = Buffer.from(supplied.toUpperCase(), "hex");
@@ -21,7 +21,7 @@ export function verifyPaynowFields(params: URLSearchParams, integrationKey: stri
 
 export function fieldsToParams(fields: PaynowFields) {
   const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(fields)) params.append(key, value);
+  Object.entries(fields).forEach(([key, value]) => params.append(key, value));
   return params;
 }
 
