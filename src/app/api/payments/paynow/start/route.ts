@@ -74,11 +74,13 @@ export async function POST(request: Request) {
     }
 
     const amount = money(transaction.source_amount);
+    const checkoutReturnUrl = new URL("/track", appUrl);
+    checkoutReturnUrl.searchParams.set("ref", reference);
     const fields = [
       ["id", integrationId],
       ["reference", reference],
       ["amount", amount],
-      ["returnurl", returnUrl],
+      ["returnurl", checkoutReturnUrl.toString()],
       ["resulturl", resultUrl],
       ["status", "Message"]
     ] as const;
