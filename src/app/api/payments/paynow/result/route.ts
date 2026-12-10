@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     }
 
     const eventId = `callback:${reference}:${polledStatus}:${confirmedPaynowReference || "none"}`;
-    await supabase.from("payment_events").upsert({
+    const { error: eventError } = await supabase.from("payment_events").upsert({
       transaction_id: transaction.id,
       provider: "paynow",
       provider_event_id: eventId,
@@ -87,6 +87,7 @@ export async function POST(request: Request) {
         paynowReference: confirmedPaynowReference || null
       }
     }, { onConflict: "provider,provider_event_id", ignoreDuplicates: true });
+    if (eventError) throw eventError;
 
     if (polledStatus.toLowerCase() === "paid") {
       const { data: updated, error: updateError } = await supabase.from("transactions").update({
