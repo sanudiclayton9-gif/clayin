@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Header } from "@/components/Header";
 
@@ -20,6 +20,29 @@ function TrackContent() {
   const [data, setData] = useState<TrackedTransaction | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const initialReference = params.get("ref") || "";
+    if (!initialReference) return;
+    setRef(initialReference);
+    let active = true;
+    async function loadReturnedPayment() {
+      setBusy(true);
+      setError("");
+      try {
+        const res = await fetch(`/api/transactions/${encodeURIComponent(initialReference)}`);
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Request not found");
+        if (active) setData(json.transaction as TrackedTransaction);
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : "Unable to track request");
+      } finally {
+        if (active) setBusy(false);
+      }
+    }
+    loadReturnedPayment();
+    return () => { active = false; };
+  }, [params]);
 
   async function lookup(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

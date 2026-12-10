@@ -17,17 +17,21 @@ export async function POST(request: Request) {
     const input = parsed.data;
 
     // Only explicitly activated rates/fees may be used. Never invent a rate.
-    const { data: rateRow, error: rateError } = await supabase.from("exchange_rates")
-      .select("rate").eq("from_currency",input.sourceCurrency).eq("to_currency",input.payoutCurrency)
-      .eq("active",true).lte("valid_from",new Date().toISOString()).order("valid_from",{ascending:false}).limit(1).maybeSingle();
-    if (rateError || !rateRow) return NextResponse.json({error:"This currency route is not currently configured. Please contact support."},{status:409});
+    let approvedRate = 1;
+    if (input.sourceCurrency !== input.payoutCurrency) {
+      const { data: rateRow, error: rateError } = await supabase.from("exchange_rates")
+        .select("rate").eq("from_currency",input.sourceCurrency).eq("to_currency",input.payoutCurrency)
+        .eq("active",true).lte("valid_from",new Date().toISOString()).order("valid_from",{ascending:false}).limit(1).maybeSingle();
+      if (rateError || !rateRow) return NextResponse.json({error:"This currency route is not currently configured. Please contact support."},{status:409});
+      approvedRate = Number(rateRow.rate);
+    }
 
     const { data: feeRow } = await supabase.from("service_fees").select("flat_fee,percentage")
       .eq("currency",input.payoutCurrency).eq("active",true).limit(1).maybeSingle();
 
     const quote = calculateQuote({
       amount: input.amount,
-      rate: Number(rateRow.rate),
+      rate: approvedRate,
       flatFee: Number(feeRow?.flat_fee ?? 0),
       percentageFee: Number(feeRow?.percentage ?? 0)
     });
