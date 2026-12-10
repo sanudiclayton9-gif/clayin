@@ -22,7 +22,7 @@ function TrackContent() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const initialReference = params.get("ref");
+    const initialReference = params.get("ref") || "";
     if (!initialReference) return;
     setRef(initialReference);
     let active = true;
