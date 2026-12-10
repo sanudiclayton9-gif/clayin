@@ -28,7 +28,7 @@ export function fieldsToParams(fields: PaynowFields) {
 export function isTrustedPaynowPollUrl(value: string) {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" &&
+    return url.protocol === "https:" && url.port === "" && !url.username && !url.password &&
       (url.hostname === "paynow.co.zw" || url.hostname.endsWith(".paynow.co.zw"));
   } catch {
     return false;
