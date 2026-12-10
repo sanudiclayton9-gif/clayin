@@ -72,7 +72,10 @@ export async function POST(request: NextRequest) {
       process.env.ENABLE_WHATSAPP_AUTO_REPLY === "true";
 
     if (autoReplyEnabled) {
-      const sender = String(form.get("from_number") ?? "");
+      // Telerivet provides the normalized E.164 sender in from_number_e164.
+      const sender = String(
+        form.get("from_number_e164") ?? form.get("from_number") ?? ""
+      );
       if (/^\+[1-9]\d{7,14}$/.test(sender)) {
         try {
           await sendWhatsAppMessage({
@@ -91,11 +94,17 @@ export async function POST(request: NextRequest) {
             sendError instanceof Error ? sendError.message : "Unknown error"
           );
         }
+      } else {
+        console.error("Telerivet auto-reply skipped: sender number is not valid E.164.");
       }
     }
 
     return NextResponse.json({ received: true });
-  } catch {
+  } catch (error) {
+    console.error(
+      "Telerivet webhook handler failed:",
+      error instanceof Error ? error.message : "Unknown error"
+    );
     return NextResponse.json({ error: "Webhook could not be accepted" }, { status: 400 });
   }
 }
