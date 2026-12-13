@@ -58,9 +58,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid message ID" }, { status: 400 });
     }
 
-    const payload = Object.fromEntries(
-      Array.from(form.entries()).filter(([, value]) => typeof value === "string")
-    );
+    const payload: Record<string, string> = {};
+    for (const key of [
+      "event", "project_id", "id", "message_type", "content",
+      "from_number", "from_number_e164", "to_number", "phone_id", "time_created",
+    ]) {
+      const value = form.get(key);
+      if (typeof value === "string") payload[key] = value;
+    }
     const content = String(form.get("content") ?? "").trim();
     const sender = String(form.get("from_number_e164") ?? form.get("from_number") ?? "").trim();
     const messageType = String(form.get("message_type") ?? "");
