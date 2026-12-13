@@ -42,7 +42,7 @@ export async function sendWhatsAppMessage(input: {
         Accept: "application/json",
       },
       body,
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(2500),
       cache: "no-store",
     }
   );
