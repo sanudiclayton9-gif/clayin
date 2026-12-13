@@ -59,7 +59,7 @@ export async function generateClayinReply(input: {
         ...input.history.slice(-10),
       ],
     }),
-    signal: AbortSignal.timeout(6500),
+    signal: AbortSignal.timeout(5000),
     cache: "no-store",
   });
 
