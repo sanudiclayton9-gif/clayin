@@ -33,31 +33,24 @@ export async function generateClayinReply(input: {
     updatedAt: string;
   } | null;
 }) {
-  const apiKey = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
-  const model = process.env.CLAYIN_AI_MODEL;
-
-  if (!apiKey || !model) {
-    throw new Error("Clayin AI provider is not configured.");
-  }
+  const apiKey = process.env.GEMINI_API_KEY;
+  const model = process.env.CLAYIN_AI_MODEL || "gemini-2.5-flash";
+  if (!apiKey) throw new Error("Clayin Gemini API key is not configured.");
 
   const transactionContext = input.verifiedTransaction
     ? `\nVERIFIED TRANSACTION FACTS (from Clayin database; do not infer anything else):\nReference: ${input.verifiedTransaction.reference}\nStatus: ${input.verifiedTransaction.status}\nLast updated: ${input.verifiedTransaction.updatedAt}\n`
     : "\nNo verified transaction record was found for this message. Do not claim to have checked one.\n";
 
-  const response = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey) + "", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
       model,
-      temperature: 0.3,
-      max_tokens: 220,
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT + transactionContext },
-        ...input.history.slice(-10),
-      ],
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT + transactionContext }] },
+      generationConfig: { temperature: 0.3, maxOutputTokens: 220 },
+      contents: input.history.slice(-10).map((message) => ({ role: message.role === "assistant" ? "model" : "user", parts: [{ text: message.content }] })),
     }),
     signal: AbortSignal.timeout(5000),
     cache: "no-store",
@@ -68,7 +61,7 @@ export async function generateClayinReply(input: {
   }
 
   const data = await response.json();
-  const reply = data?.choices?.[0]?.message?.content;
+  const reply = data?.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text ?? "").join("");
 
   if (typeof reply !== "string" || !reply.trim()) {
     throw new Error("Clayin AI returned an empty response.");
