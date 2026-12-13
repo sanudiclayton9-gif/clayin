@@ -78,7 +78,7 @@ Configure the Telerivet webhook URL as:
 
 Set `TELERIVET_PROJECT_ID`, `TELERIVET_WEBHOOK_SECRET`, `TELERIVET_API_KEY`, and `TELERIVET_WHATSAPP_ROUTE_ID` in server-side environment variables. The webhook validates the Telerivet project and secret, acknowledges non-incoming events, and stores incoming messages in `webhook_events` for later processing.
 
-The outbound REST adapter is implemented but disabled until `ENABLE_WHATSAPP_OUTBOUND=true` and real credentials and route delivery have been tested. It does not currently send transaction notifications or automated replies, and incoming messages are not trusted for payment or identity verification.
+The outbound REST adapter is implemented but requires real credentials and a tested route. Clayin AI WhatsApp replies are implemented behind `ENABLE_CLAYIN_AI=false` by default. To enable after setup, configure `AI_GATEWAY_API_KEY` (or Vercel OIDC on a configured deployment), set `CLAYIN_AI_MODEL`, apply migration `0002_clayin_ai_whatsapp.sql`, and set `ENABLE_CLAYIN_AI=true`. The AI uses the Vercel AI Gateway OpenAI-compatible Chat Completions endpoint. It stores a limited recent conversation history in a server-only table and can look up a transaction status only when the customer supplies a reference and the sender phone exactly matches the transaction phone. It cannot initiate payments, change statuses, approve funds, or release payouts. Test with a separate customer phone before enabling for all customers. Disable the old static Telerivet auto-reply service when enabling Clayin AI to avoid duplicate replies. The webhook uses a short AI timeout to respect Telerivet's webhook response window; verify delivery and provider latency during pilot testing.
 
 ## Deployment
 
